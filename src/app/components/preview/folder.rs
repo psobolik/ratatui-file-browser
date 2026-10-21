@@ -60,28 +60,25 @@ impl ListPane<PathBuf> for Folder<'_> {
                     x: mouse_event.column,
                     y: mouse_event.row,
                 };
-                match self
+                if let Some(scrollbar_position) = self
                     .scrollbar
                     .hit_test(position, self.scrollbar_area, &self.scrollbar_state)
                 {
-                    None => {}
-                    Some(scrollbar_position) => {
-                        match scrollbar_position {
-                            ScrollbarPosition::Begin => self
-                                .handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE)),
-                            ScrollbarPosition::TrackLow => self.handle_key_event(KeyEvent::new(
-                                KeyCode::PageUp,
-                                KeyModifiers::NONE,
-                            )),
-                            // ScrollbarPosition::Thumb => {}
-                            ScrollbarPosition::TrackHigh => self.handle_key_event(KeyEvent::new(
-                                KeyCode::PageDown,
-                                KeyModifiers::NONE,
-                            )),
-                            ScrollbarPosition::End => self
-                                .handle_key_event(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE)),
-                            _ => {}
-                        }
+                    match scrollbar_position {
+                        ScrollbarPosition::Begin => self
+                            .handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE)),
+                        ScrollbarPosition::TrackLow => self.handle_key_event(KeyEvent::new(
+                            KeyCode::PageUp,
+                            KeyModifiers::NONE,
+                        )),
+                        // ScrollbarPosition::Thumb => {}
+                        ScrollbarPosition::TrackHigh => self.handle_key_event(KeyEvent::new(
+                            KeyCode::PageDown,
+                            KeyModifiers::NONE,
+                        )),
+                        ScrollbarPosition::End => self
+                            .handle_key_event(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE)),
+                        _ => {}
                     }
                 }
             }
@@ -182,7 +179,7 @@ impl PreviewPane for Folder<'_> {
             let title = preview_pane::folder_title(entry, self.entry_list.len())?;
             let block = components::helpers::component_block(has_focus).title(title);
 
-            let items = util::list_items(&self.entry_list, self.inner_area.height as usize);
+            let items = util::list_items(&self.entry_list);
             let list = List::new(items);
             frame.render_widget(block, self.area);
             frame.render_stateful_widget(list, self.inner_area, &mut self.entry_list.state);

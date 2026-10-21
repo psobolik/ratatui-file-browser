@@ -45,26 +45,22 @@ pub fn folder_title(entry: &Path, item_count: usize) -> Result<String, std::io::
 }
 
 fn metadata_modified_string(metadata: &Metadata) -> String {
-    match modified_datetime(metadata) {
-        Some(modified) => {
-            format!("{}", modified.format("%Y-%m-%d %H:%M"))
-        }
-        _ => "".to_string(),
-    }
+    let Some(modified) = modified_datetime(metadata) else {
+        return String::default();
+    };
+    format!("{}", modified.format("%Y-%m-%d %H:%M"))
 }
 
 fn modified_datetime(metadata: &Metadata) -> Option<DateTime<Local>> {
-    match metadata.modified() {
-        Ok(modified) => {
-            let dur = modified.duration_since(SystemTime::UNIX_EPOCH).unwrap();
-            Some::<DateTime<Local>>(
-                chrono::DateTime::from_timestamp(dur.as_secs() as i64, 0)
-                    .unwrap()
-                    .into(),
-            )
-        }
-        _ => None, // No modified value
-    }
+    let Ok(modified) = metadata.modified() else {
+        return None;
+    };
+    let dur = modified.duration_since(SystemTime::UNIX_EPOCH).unwrap();
+    Some::<DateTime<Local>>(
+        DateTime::from_timestamp(dur.as_secs() as i64, 0)
+            .unwrap()
+            .into(),
+    )
 }
 
 fn metadata_size_string(metadata: &Metadata) -> String {

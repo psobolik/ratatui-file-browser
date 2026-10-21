@@ -74,56 +74,47 @@ impl ListPane<String> for Text<'_> {
                     y: mouse_event.row,
                 };
 
-                match self.vertical_scrollbar.hit_test(
+                if let Some(scrollbar_position) = self.vertical_scrollbar.hit_test(
                     position,
                     self.vertical_scrollbar_area,
                     &self.vertical_scrollbar_state,
                 ) {
-                    None => {}
-                    Some(scrollbar_position) => {
-                        match scrollbar_position {
-                            ScrollbarPosition::Begin => self
-                                .handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE)),
-                            ScrollbarPosition::TrackLow => self.handle_key_event(KeyEvent::new(
-                                KeyCode::PageUp,
-                                KeyModifiers::NONE,
-                            )),
-                            // ScrollbarPosition::Thumb => {}
-                            ScrollbarPosition::TrackHigh => self.handle_key_event(KeyEvent::new(
-                                KeyCode::PageDown,
-                                KeyModifiers::NONE,
-                            )),
-                            ScrollbarPosition::End => self
-                                .handle_key_event(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE)),
-                            _ => {}
+                    match scrollbar_position {
+                        ScrollbarPosition::Begin => {
+                            self.handle_key_event(KeyEvent::new(KeyCode::Up, KeyModifiers::NONE))
                         }
+                        ScrollbarPosition::TrackLow => self
+                            .handle_key_event(KeyEvent::new(KeyCode::PageUp, KeyModifiers::NONE)),
+                        // ScrollbarPosition::Thumb => {}
+                        ScrollbarPosition::TrackHigh => self
+                            .handle_key_event(KeyEvent::new(KeyCode::PageDown, KeyModifiers::NONE)),
+                        ScrollbarPosition::End => {
+                            self.handle_key_event(KeyEvent::new(KeyCode::Down, KeyModifiers::NONE))
+                        }
+                        _ => {}
                     }
-                }
-                match self.horizontal_scrollbar.hit_test(
+                } else if let Some(scrollbar_position) = self.horizontal_scrollbar.hit_test(
                     position,
                     self.horizontal_scrollbar_area,
                     &self.horizontal_scrollbar_state,
                 ) {
-                    None => {}
-                    Some(scrollbar_position) => {
-                        match scrollbar_position {
-                            ScrollbarPosition::Begin => self
-                                .handle_key_event(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE)),
-                            ScrollbarPosition::TrackLow => self.handle_key_event(KeyEvent::new(
-                                KeyCode::Left,
-                                KeyModifiers::CONTROL,
-                            )),
-                            // ScrollbarPosition::Thumb => {}
-                            ScrollbarPosition::TrackHigh => self.handle_key_event(KeyEvent::new(
-                                KeyCode::Right,
-                                KeyModifiers::CONTROL,
-                            )),
-                            ScrollbarPosition::End => self.handle_key_event(KeyEvent::new(
-                                KeyCode::Right,
-                                KeyModifiers::NONE,
-                            )),
-                            _ => {}
-                        }
+                    match scrollbar_position {
+                        ScrollbarPosition::Begin => self
+                            .handle_key_event(KeyEvent::new(KeyCode::Left, KeyModifiers::NONE)),
+                        ScrollbarPosition::TrackLow => self.handle_key_event(KeyEvent::new(
+                            KeyCode::Left,
+                            KeyModifiers::CONTROL,
+                        )),
+                        // ScrollbarPosition::Thumb => {}
+                        ScrollbarPosition::TrackHigh => self.handle_key_event(KeyEvent::new(
+                            KeyCode::Right,
+                            KeyModifiers::CONTROL,
+                        )),
+                        ScrollbarPosition::End => self.handle_key_event(KeyEvent::new(
+                            KeyCode::Right,
+                            KeyModifiers::NONE,
+                        )),
+                        _ => {}
                     }
                 }
             }

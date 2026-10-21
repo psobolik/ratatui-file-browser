@@ -6,9 +6,8 @@ use std::io::Error;
 use std::path::PathBuf;
 
 use ratatui::layout::Rect;
+use ratatui::prelude::Style;
 use ratatui::Frame;
-
-use crate::app::styles;
 
 use super::message_pane::MessagePane;
 use super::preview_pane::PreviewPane;
@@ -18,12 +17,14 @@ pub(super) struct Other {
     // The file's directory entry
     entry: Option<PathBuf>,
     message: String,
+    style: Option<Style>,
 }
 
 impl MessagePane for Other {
-    fn init(&mut self, entry: Option<&PathBuf>, message: &str) {
+    fn init(&mut self, entry: Option<&PathBuf>, message: &str, style: Option<&Style>) {
         self.entry = entry.cloned();
         self.message = message.to_string();
+        self.style = style.cloned();
     }
 }
 
@@ -34,7 +35,7 @@ impl PreviewPane for Other {
                 entry,
                 self.message.as_str(),
                 has_focus,
-                styles::OTHER_FILE_STYLE,
+                self.style.unwrap_or_default(),
                 frame,
                 area,
             )?;

@@ -13,23 +13,22 @@ pub(crate) async fn read_file(path: &Path) -> std::io::Result<Vec<String>> {
 
 /// Returns the contents of a directory sorted by name, with directories first
 pub(crate) async fn read_directory(path: &Path) -> std::io::Result<Vec<PathBuf>> {
-    let mut paths: Vec<(bool, PathBuf)> = vec![];
+    let mut paths: Vec<PathBuf> = vec![];
     let mut entries = fs::read_dir(&path).await?;
     while let Some(dir_entry) = entries.next_entry().await? {
-        let entry = dir_entry.path();
-        paths.push((entry.is_dir(), entry));
+        paths.push(dir_entry.path());
     }
     // Sort by name, directories first
-    paths.sort_unstable_by(|(lhs_is_dir, lhs_path), (rhs_is_dir, rhs_path)| {
-        if *lhs_is_dir && !*rhs_is_dir {
+    paths.sort_unstable_by(|lhs_path, rhs_path| {
+        if lhs_path.is_dir() && !rhs_path.is_dir() {
             Ordering::Less
-        } else if !*lhs_is_dir && *rhs_is_dir {
+        } else if !lhs_path.is_dir() && rhs_path.is_dir() {
             Ordering::Greater
         } else {
             lhs_path.file_name().cmp(&rhs_path.file_name())
         }
     });
-    Ok(paths.iter().map(|(_, path)| path.clone()).collect())
+    Ok(paths)
 }
 
 /// Returns a ratatui::widgets::Block styled according to whether or not the component has focus
@@ -85,16 +84,16 @@ pub(crate) fn binary_to_lines(bytes: Vec<u8>) -> Vec<String> {
             format!("{}  {}", chunk1.join(" "), chunk2.join(" "))
         }
         fn byte_slice_to_ascii(byte_slice: &[u8]) -> String {
-            let mut chars = vec![];
-            for byte in byte_slice {
-                let char = *byte as char;
-                if (' '..='~').contains(&char) {
-                    chars.push(char)
-                } else {
-                    chars.push('.')
-                }
-            }
-            // chars.append()
+            let mut chars = byte_slice
+                .iter()
+                .map(|&byte| {
+                    if (' '..='~').contains(&(byte as char)) {
+                        byte as char
+                    } else {
+                        '.'
+                    }
+                })
+                .collect::<Vec<char>>();
             chars.extend(vec![' '; BYTES_PER_LINE - byte_slice.len()]);
             chars.iter().collect()
         }
@@ -118,7 +117,6 @@ pub(crate) fn expand_tabs(string: &str, tab_size: usize) -> String {
         if char == '\t' {
             let c = tab_size - (index % tab_size);
             chars.extend(vec![' '; c]);
-            chars.push(char);
             index += c;
         } else {
             chars.push(char);

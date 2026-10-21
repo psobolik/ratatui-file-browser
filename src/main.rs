@@ -12,7 +12,7 @@ use color_eyre::eyre::Result;
 use tui::Event;
 
 async fn run() -> Result<()> {
-    let mut tui = tui::Tui::new()?.tick_rate(1.0).frame_rate(30.0).mouse(true);
+    let mut tui = tui::Tui::new()?.frame_rate(30.0).mouse(true);
     tui.enter()?;
     let mut app = App::default();
     app.set_event_tx(Some(tui.event_tx.clone()));
@@ -20,12 +20,12 @@ async fn run() -> Result<()> {
     loop {
         let event = tui.next().await?; // blocks until next event
 
-        if let Event::Render = event.clone() {
-            tui.draw(|f| {
-                app.render(f);
-            })?;
+        match event {
+            Event::Render => {
+                tui.draw(|f| app.render(f))?;
+            }
+            _ => app.handle_event(event).await,
         }
-        app.handle_event(event).await;
         if app.should_quit() {
             break;
         }

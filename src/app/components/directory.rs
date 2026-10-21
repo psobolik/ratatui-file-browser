@@ -48,20 +48,22 @@ impl Component for Directory {
     async fn handle_mouse_event(&mut self, mouse_event: MouseEvent) -> Result<(), std::io::Error> {
         match mouse_event.kind {
             MouseEventKind::Down(MouseButton::Left) => {
+                // If the click isn't on an item, do nothing
+                let Some(index) = self.index_from_row(mouse_event.row) else {
+                    return Ok(());
+                };
                 // A left click on the selected item is converted into an Enter key event.
                 // A left click on an unselected item selects it.
-                if let Some(index) = self.index_from_row(mouse_event.row) {
-                    if self.is_selected(index) {
-                        let key_event = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
-                        self.handle_key_event(key_event).await?;
-                    } else {
-                        self.set_selected(index);
-                        self.event_tx
-                            .as_ref()
-                            .unwrap()
-                            .send(Event::SelectionChanged)
-                            .expect("Panic sending selection changed event");
-                    }
+                if self.is_selected(index) {
+                    let key_event = KeyEvent::new(KeyCode::Enter, KeyModifiers::NONE);
+                    self.handle_key_event(key_event).await?;
+                } else {
+                    self.set_selected(index);
+                    self.event_tx
+                        .as_ref()
+                        .unwrap()
+                        .send(Event::SelectionChanged)
+                        .expect("Panic sending selection changed event");
                 }
             }
             MouseEventKind::ScrollUp => {
@@ -161,7 +163,7 @@ impl Component for Directory {
     fn render(&mut self, area: Rect, frame: &mut Frame) -> Result<(), std::io::Error> {
         self.set_area(area);
 
-        let items = util::list_items(&self.items, frame.size().height as usize);
+        let items = util::list_items(&self.items);
         // Don't include parent directory in count
         let mut item_count = self.items.len();
         if self.has_parent_directory() {

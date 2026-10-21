@@ -36,21 +36,15 @@ pub fn entry_path(path: &Path) -> String {
     }
 }
 
-pub fn list_items<'a>(paths: &StatefulList<PathBuf>, height: usize) -> Vec<ListItem<'a>> {
-    let offset = paths.state.offset();
+pub fn list_items<'a>(paths: &StatefulList<PathBuf>) -> Vec<ListItem<'a>> {
     paths
         .iter()
-        .enumerate()
-        .map(|(index, entry)| {
-            if index < offset || index > offset + height {
-                ListItem::new("") // Off screen
-            } else {
-                ListItem::new(Line::from(format!(
-                    "{} {}",
-                    path_icon(entry),
-                    entry_name(entry)
-                )))
-            }
+        .map(|entry| {
+            ListItem::new(Line::from(format!(
+                "{} {}",
+                path_icon(entry),
+                entry_name(entry)
+            )))
         })
         .collect()
 }

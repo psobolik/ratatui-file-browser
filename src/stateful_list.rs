@@ -164,12 +164,7 @@ where
     }
 
     pub fn index_of(&self, needle: &T) -> Option<usize> {
-        for (index, item) in self.items.iter().enumerate() {
-            if item == needle {
-                return Some(index);
-            }
-        }
-        None
+        self.items.iter().position(|i| i == needle)
     }
 }
 
